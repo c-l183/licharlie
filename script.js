@@ -1,7 +1,6 @@
 // script.js: the three live figures. Each is one drawing and one slider.
 // They solve simplified versions of the models, fresh every time a slider moves.
 {
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const g = 9.81;
 
   /* ---------- Small helpers for drawing ---------- */
@@ -73,8 +72,8 @@
       }
       art += dot(...pts[pts.length - 1], 4.5, "rocket");
     }
-    const mx = left - 18, top = foot - TALL * k;
-    art += measure([mx, top], [mx, foot]) + words(0, 0, "10,000 km", `text-anchor="middle" transform="translate(${mx - 9} ${(top + foot) / 2}) rotate(-90)"`);
+    const mx = left + across * k + 20, top = foot - TALL * k;
+    art += measure([mx, top], [mx, foot]) + words(0, 0, "10,000 km", `text-anchor="middle" transform="translate(${mx + 9} ${(top + foot) / 2}) rotate(90)"`);
     const power = Math.floor(Math.log10(omega || 1));
     return {
       art,
@@ -175,47 +174,51 @@
     return v;
   }
 
+  // The straw turns as it speeds up. Water leaves its two top corners and falls to the table in arcs. Over a turn the
+  // corners pass every angle, so together the arcs make the umbrella you see around a garden sprinkler.
   function drawPump(x, w, h) {
-    const rpm = 480 * x, spin = rpm * Math.PI / 30, v = flowSpeed(spin);
-    const k = h / .25, tilt = .5, mid = w / 2, level = h * .6;
-    const glass = .044, rim = .012, base = -LIFT - .012, mast = LIFT + .03;
-    // a point at (px, py) across the table and height z above the water; py points away from us
-    const place = (px, py, z) => [mid + px * k, level - (z * Math.cos(tilt) + py * Math.sin(tilt)) * k];
+    const rpm = 235 * (1 - (1 - x) ** 1.7), spin = rpm * Math.PI / 30, v = flowSpeed(spin), turn = -.62 - 9.2 * x * x;
+    const base = -LIFT - .014, up = v * Math.cos(Math.PI / 6);                              // the table, and how fast water rises as it leaves
+    const time = (up + Math.sqrt(up * up + 2 * g * (LIFT - base))) / g;                     // until it lands
+    const reach = Math.hypot(OUT + v * .5 * time, spin * OUT * time);                       // and how far out that is
+    const much = Math.min(1, .25 + v / .4);                                                 // more flow, brighter water
+
+    // The view starts close to the straw and pulls back as the umbrella opens
+    const near = Math.min(h / .28, w / .4), wide = Math.min(w / .84, h / .5);
+    const k = Math.min(near, Math.max(wide, Math.min(w / (2.14 * reach), h / (.2 + .84 * reach))));
+    const mid = w / 2, level = h * (.55 - .1 * (near - k) / (near - wide)), tilt = .4;
+    const glass = .046, rim = .012;
+    const place = (px, py, z) => [mid + px * k, level - (z * Math.cos(tilt) + py * Math.sin(tilt)) * k];   // py points away from us
     const ring = (r, z, kind) => `<ellipse class="${kind}" cx="${mid}" cy="${place(0, 0, z)[1].toFixed(1)}" rx="${(r * k).toFixed(1)}" ry="${(r * k * Math.sin(tilt)).toFixed(1)}"/>`;
 
-    let art = ring(glass, base, "ghost") + ring(glass, 0, "pool") + ring(glass, rim, "size");
-    for (const s of [-glass, glass]) art += line([place(s, 0, rim), place(s, 0, base)], "size");
-
-    // Water leaves each corner along the straw, keeps the straw's own spin, and falls
-    const near = [], far = [];
-    if (v) for (const side of [0, Math.PI]) {
-      let last = place(side ? -OUT : OUT, 0, LIFT);
-      for (let t = 0; t < .6; t += .0004) {
-        const a = side - spin * t, out = OUT + v * .5 * t, along = spin * OUT * t, z = LIFT + v * Math.cos(Math.PI / 6) * t - g * t * t / 2;
-        const px = out * Math.cos(a) - along * Math.sin(a), py = out * Math.sin(a) + along * Math.cos(a), p = place(px, py, z);
-        const fade = 1 - (Math.hypot(px, py) - OUT) / .2;
-        if (z < base || fade <= 0) break;
-        if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 6) continue;
-        last = p;
-        (py > 0 ? far : near).push(`<circle class="drop" style="opacity:${(fade * (py > 0 ? .6 : 1)).toFixed(2)}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(1.2 + 1.4 * fade).toFixed(1)}"/>`);
+    const behind = [], front = [], ARCS = 32;
+    if (v) for (let n = 0; n < ARCS; n++) {
+      const a = turn + n * 2 * Math.PI / ARCS, leaving = n % (ARCS / 2) === 0;              // these two are at the corners right now
+      const spot = (s) => {
+        const out = OUT + v * .5 * s, along = -spin * OUT * s;
+        return [out * Math.cos(a) - along * Math.sin(a), out * Math.sin(a) + along * Math.cos(a), LIFT + up * s - g * s * s / 2];
+      };
+      const end = spot(time), list = end[1] > 0 ? behind : front, soft = much * (end[1] > 0 ? .5 : .9);
+      const path = Array.from({ length: 19 }, (_, i) => place(...spot(time * i / 18)));
+      for (let i = 0; i < 3; i++) list.push(`<path class="jet" style="opacity:${(soft * (leaving ? 1 : [.8, .6, .38][i])).toFixed(2)}${leaving ? ";stroke-width:3" : ""}" d="M${at(path.slice(i * 6, i * 6 + 7))}"/>`);
+      const [ex, ey] = path[18];
+      list.push(`<ellipse class="splash" style="opacity:${soft.toFixed(2)}" cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" rx="5" ry="2"/>`);
+      for (let i = 0; i < 2; i++) {                                                         // drops on their way along the arc
+        const [dx, dy] = place(...spot(time * ((i / 2 + x * 6 + n * .382) % 1)));
+        list.push(`<circle class="drop" style="opacity:${soft.toFixed(2)}" cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="1.9"/>`);
       }
     }
 
-    const foot = place(0, 0, -LIFT);
-    art += far.join("") + line([place(0, 0, mast), foot], "planned");
-    art += `<path class="straw" style="stroke-width:${(BORE * 1.45 * k).toFixed(1)}" d="M${at([foot, place(OUT, 0, LIFT), place(-OUT, 0, LIFT)])}Z"/>`;
-    // How far out the water has climbed: where the spinning water's surface meets the straw
+    let art = behind.join("") + ring(glass, base, "ghost") + ring(glass, 0, "pool");
+    for (const s of [-glass, glass]) art += line([place(s, 0, rim), place(s, 0, base)], "size");
+    art += ring(OUT, LIFT, "planned");                                                      // the circle the two corners go round
+    const c = Math.cos(turn), s = Math.sin(turn), foot = place(0, 0, -LIFT), on = (r, z) => place(r * c, r * s, z);
+    art += `<path class="straw" style="stroke-width:${(BORE * 1.5 * k).toFixed(1)}" d="M${at([foot, on(OUT, LIFT), on(-OUT, LIFT)])}Z"/>`;
+    // How far up each side the water has climbed: where the surface of the spinning water would meet the straw
     const slope = 2 * LIFT / OUT;
-    const reach = spin >= START ? OUT : spin < .5 ? OUT / 2 : (slope - Math.sqrt(slope * slope - 2 * spin * spin * LIFT / g)) * g / (spin * spin);
-    for (const s of [-reach, reach]) art += `<path class="live" style="stroke-width:${(BORE * .75 * k).toFixed(1)}" d="M${at([foot, place(s, 0, -LIFT + slope * reach)])}"/>`;
-    art += near.join("");
-
-    // Which way it turns, and the two lengths in the equation
-    const [tx, ty] = place(0, 0, mast);
-    art += `<path class="size" marker-end="url(#tip)" d="M${tx - 6} ${ty - 5}A17 7 0 1 0 ${tx + 9} ${ty - 4}"/>`;
-    const hx = mid - OUT * k - 26, top = place(0, 0, LIFT)[1], bottom = place(0, 0, 0)[1], ry = top - 20;
-    art += measure([hx, top], [hx, bottom]) + words(hx - 10, (top + bottom) / 2 + 5, "h", 'class="maths" text-anchor="end"');
-    art += measure([mid, ry], [mid + OUT * k, ry]) + words(mid + OUT * k / 2 + 6, ry - 8, "R", 'class="maths" text-anchor="middle"');
+    const climbed = spin >= START ? OUT : spin < .5 ? OUT / 2 : (slope - Math.sqrt(slope * slope - 2 * spin * spin * LIFT / g)) * g / (spin * spin);
+    for (const r of [-climbed, climbed]) art += `<path class="live" style="stroke-width:${(BORE * .8 * k).toFixed(1)}" d="M${at([foot, on(r, -LIFT + slope * climbed)])}"/>`;
+    art += ring(glass, rim, "size") + front.join("");
     return {
       art,
       set: `${Math.round(rpm)} rpm`,
@@ -243,29 +246,55 @@
       dial.setAttribute("aria-valuetext", `${set.textContent}. ${get.previousElementSibling.textContent}: ${now.get}`);
     }
 
-    dial.addEventListener("input", () => { cancelAnimationFrame(frame); show(Number(dial.value)); });
-    const resized = new ResizeObserver(() => show(Number(dial.value)));
-    resized.observe(svg);
+    // While its section is pinned, scrolling moves the slider from one end to the other, and dragging the slider moves the scrolling.
+    const track = box.closest(".track"), stage = box.closest(".stage"), inner = box.closest(".inner"), body = inner.querySelector(".body");
+    const EARLY = .05, LATE = .14;   // a moment to look before it starts, and after it ends
+    const pinned = () => getComputedStyle(stage).position === "sticky";
+    let last = -1, held = -1;        // held: where we scrolled to ourselves, so that a small step with the arrow keys isn't rounded away
+    function follow() {
+      if (!pinned() || Math.abs(scrollY - held) < 2) return;
+      held = -1;
+      const r = track.getBoundingClientRect(), run = r.height - stage.offsetHeight, gone = (parseFloat(getComputedStyle(stage).top) - r.top) / run;
+      const x = Math.round(1000 * Math.min(1, Math.max(0, (gone - EARLY) / (1 - EARLY - LATE))));
+      if (x !== last) { last = x; show(x); }
+    }
+    dial.addEventListener("input", () => {
+      const x = Number(dial.value);
+      last = x; show(x);
+      if (!pinned()) return;
+      const run = track.offsetHeight - stage.offsetHeight, gone = EARLY + (x / 1000) * (1 - EARLY - LATE);
+      scrollTo({ top: scrollY + track.getBoundingClientRect().top - parseFloat(getComputedStyle(stage).top) + gone * run, behavior: "instant" });
+      held = scrollY;
+    });
+    addEventListener("scroll", () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(follow); }, { passive: true });
+    new ResizeObserver(() => { if (pinned()) { last = held = -1; follow(); } else show(last < 0 ? rest : last); }).observe(svg);
 
-    // The first time a figure comes into view, its slider moves up by itself, to show what it does
-    if (calm.matches) return;
-    const seen = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) { show(0); return; }
-      seen.disconnect();
-      const start = performance.now();
-      const tick = (now) => {
-        const t = Math.min(1, Math.max(0, (now - start) / 2200)), eased = t * t * (3 - 2 * t);
-        show(Math.round(rest * eased));
-        if (t < 1) frame = requestAnimationFrame(tick);
-      };
-      frame = requestAnimationFrame(tick);
-    }, { threshold: .4 });
-    seen.observe(box);
-    dial.addEventListener("pointerdown", () => { cancelAnimationFrame(frame); seen.disconnect(); });
-    dial.addEventListener("keydown", () => { cancelAnimationFrame(frame); seen.disconnect(); });
+    projects.push({ stage, inner, body, article: track.parentElement });
   }
+
+  // On a narrow screen the words sit under the figure. If they don't all fit there, they follow once each figure lets go.
+  const projects = [], narrow = matchMedia("(max-width: 960px)");
+  function settle() {
+    for (const p of projects) p.inner.append(p.body);
+    if (narrow.matches && projects.some((p) => getComputedStyle(p.stage).position === "sticky" && p.inner.offsetHeight > p.stage.offsetHeight - 40)) for (const p of projects) p.article.append(p.body);
+  }
+
+  // The heading stays while the three projects pass under it
+  const bar = document.querySelector(".bar");
+  new ResizeObserver(() => document.documentElement.style.setProperty("--bar", bar.offsetHeight + "px")).observe(bar);
 
   figure("rockets", drawRockets);
   figure("faucet", drawFaucet);
   figure("pump", drawPump);
+  new ResizeObserver(settle).observe(projects[0].stage);
+  document.fonts.ready.then(settle);
 }
+
+// Copies the email address
+document.querySelector(".email button")?.addEventListener("click", async ({ target: button }) => {
+  const address = button.previousElementSibling;
+  try { await navigator.clipboard.writeText(address.textContent); }
+  catch { getSelection().selectAllChildren(address); if (!document.execCommand("copy")) return; } // older browsers
+  button.textContent = "copied";
+  setTimeout(() => { button.textContent = "copy"; }, 1600);
+});

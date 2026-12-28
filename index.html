@@ -15,32 +15,36 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
-<noscript><style>.plate, .note { display: none; }</style></noscript>
+<noscript><style>.plate, .note, .email button { display: none; } #research { padding-block: 40px; } .rail, .bar, .stage { position: static; } .track, .stage, .inner { display: block; height: auto; } .head, .body { padding: 0; } .stage { padding-block: 28px; }</style></noscript>
 </head>
 <body>
 
-<header>
-  <div class="grid intro">
-    <h1 class="half">Charlie Li</h1>
-    <div class="half">
-      <p>I’m a first-year at UC Berkeley, planning to study physics and computer science. I’m interested in where computing meets the physical world: computational physics, non-linear dynamics, fluid dynamics and machine learning.</p>
-      <ul class="links">
-        <li><a href="Charlie-Li-CV.pdf">CV</a></li>
-        <li><a href="https://www.linkedin.com/in/charlie-li3">LinkedIn</a></li>
-        <li><a href="mailto:charlie.li@berkeley.edu">charlie.li@berkeley.edu</a></li>
-      </ul>
+<!-- NAME AND INTRODUCTION -->
+<header class="intro">
+  <div class="pattern" aria-hidden="true"></div>
+  <h1>Charlie Li</h1>
+  <div class="about">
+    <p>I’m a first-year at UC Berkeley, planning to study physics and computer science. I’m interested in where computing meets the physical world: computational physics, <span class="whole">non-linear</span> dynamics, fluid dynamics and machine learning.</p>
+    <div class="links">
+      <a href="Charlie-Li-CV.pdf">resume</a>
+      <a href="https://www.linkedin.com/in/charlie-li3">linkedin</a>
+      <span class="email"><a href="mailto:charlie.li@berkeley.edu">charlie.li@berkeley.edu</a> <button type="button">copy</button></span>
     </div>
   </div>
+  <a class="down" href="#research" aria-label="Go to Research"><svg viewBox="0 0 24 40" width="24" height="40" aria-hidden="true"><path d="M12 1v37M3 29l9 9 9-9"/></svg></a>
 </header>
 
 <main>
 
   <!-- RESEARCH: every project has the same parts: a figure with a slider, a title, one equation, a result -->
   <section id="research">
-    <h2>Research</h2>
-    <p class="note">Each figure solves a simplified version of the model as you drag its slider. The symbol in <span class="live-word">colour</span> is the one you’re changing.</p>
+    <div class="rail"><div class="bar">
+      <h2>Research</h2>
+      <p class="note">Each figure solves a simplified version of the model as you scroll or drag its slider. The symbol in <span class="live-word">colour</span> is the one you’re changing.</p>
+    </div></div>
 
     <article>
+      <div class="track"><div class="stage"><div class="inner">
       <div class="head">
         <h3>Closed-loop trajectory control of variable-mass rockets</h3>
         <p class="when">Physics 77 final project, October to December 2026</p>
@@ -61,9 +65,11 @@
         </div>
         <p>Over 600 Monte Carlo flights, feedback cut the median miss from 4,900–28,000 km to under 500 m.</p>
       </div>
+      </div></div></div>
     </article>
 
     <article>
+      <div class="track"><div class="stage"><div class="inner">
       <div class="head">
         <h3>Non-linear dynamics of a dripping faucet</h3>
         <p class="when">Independent research, March to May 2025</p>
@@ -84,15 +90,17 @@
         </div>
         <p>I filmed real drops at 240 fps and wrote a Python script that times them and detects period doubling, a route to chaos. <a class="whole" href="https://www.youtube.com/watch?v=fk62gA-3mmo">Watch the video</a></p>
       </div>
+      </div></div></div>
     </article>
 
     <article>
+      <div class="track"><div class="stage"><div class="inner">
       <div class="head">
         <h3>Steady-state flow in a <span class="whole">rotating-tube</span> centrifugal pump</h3>
         <p class="when">Independent research, April to July 2024</p>
       </div>
       <figure class="plate" id="pump">
-        <div class="view"><svg role="img" aria-label="A straw bent into a triangle, spinning with one corner in water and spraying from the other two"></svg></div>
+        <div class="view"><svg role="img" aria-label="A straw bent into a triangle, spinning with one corner in a bowl of water, flinging water from its other two corners in arcs all around, like a garden sprinkler"></svg></div>
         <div class="dial">
           <label for="pump-dial">Rotation speed <i>Ω</i></label><output class="set" for="pump-dial"></output>
           <input type="range" id="pump-dial" min="0" max="1000" value="640">
@@ -107,18 +115,20 @@
         </div>
         <p>On a stepper-driven rig I built, the measured flow closely matched the model across rotation speed, inclination and diameter. I’m preparing the paper for arXiv.</p>
       </div>
+      </div></div></div>
     </article>
   </section>
 
   <!-- EXPERIENCE -->
   <section id="experience">
+    <div class="pattern" aria-hidden="true"></div>
     <h2>Experience</h2>
-    <dl>
-      <div class="grid"><dt class="half">New Zealand Physics Team</dt><dd class="half">Team member at the 2024 International Young Physicists’ Tournament in Budapest, where we won 3rd Place. Guest mentor in 2025, when the team earned an Honourable Mention in Lund.</dd></div>
-      <div class="grid"><dt class="half"><a href="https://studypackets.com/">StudyPackets</a></dt><dd class="half">Founder. A YouTube channel with 3,300+ subscribers and a picture book, <a href="https://studypackets.com/#book">Camille the Curious Cat</a>.</dd></div>
-      <div class="grid"><dt class="half">Physics Olympiad and Mathex clubs</dt><dd class="half">Founded both at ACG Parnell College in Auckland, and taught more than 70 students each week.</dd></div>
-      <div class="grid"><dt class="half">Tools</dt><dd class="half">Python (NumPy, SciPy, pandas, Matplotlib, SymPy), MATLAB, COMSOL, Onshape, Tracker, LaTeX.</dd></div>
-    </dl>
+    <div class="jobs">
+      <div class="job"><h3>New Zealand Physics Team</h3><p>Team member at the 2024 International Young Physicists’ Tournament in Budapest, where we won 3rd Place. Guest mentor in 2025, when the team earned an Honourable Mention in Lund.</p></div>
+      <div class="job"><h3><a href="https://studypackets.com/">StudyPackets</a></h3><p>Founder. A YouTube channel with 3,300+ subscribers and a picture book, <a href="https://studypackets.com/#book">Camille the Curious Cat</a>.</p></div>
+      <div class="job"><h3>Physics Olympiad and Mathex clubs</h3><p>Founded both at ACG Parnell College in Auckland, and taught more than 70 students each week.</p></div>
+    </div>
+    <div class="tools"><h3>Tools</h3><p>Python (NumPy, SciPy, pandas, Matplotlib, SymPy), MATLAB, COMSOL, Onshape, Tracker, LaTeX.</p></div>
   </section>
 
 </main>
@@ -128,5 +138,6 @@
 </footer>
 
 <script src="script.js"></script>
+<script src="orbit.js"></script>
 </body>
 </html>

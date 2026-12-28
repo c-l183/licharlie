@@ -1,5 +1,4 @@
-/* style.css: how the site looks. One background, one grid of four columns.
-   Two rules: links are underlined words, and anything in --live is what a slider changes. */
+/* style.css: how the site looks. Two rules: links are underlined words, and anything in --live is what a slider changes. */
 
 @font-face { font-family: "EB Garamond"; src: url(fonts/eb-garamond-latin-wght-normal.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
 @font-face { font-family: "Hanken Grotesk"; src: url(fonts/hanken-grotesk-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -33,23 +32,36 @@ a:hover { text-decoration-color: currentColor; }
 
 header, section, footer { padding-inline: var(--edge); }
 section { padding-block: clamp(36px, 4vw, 56px); }
-.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
-.half { grid-column: span 2; }
 
-/* Name, introduction and links */
-.intro { align-items: start; padding-block: clamp(48px, 8vw, 112px) clamp(12px, 2vw, 28px); }
-.intro h1 { font-size: clamp(3rem, 7vw, 5.5rem); line-height: .95; }
-.intro p { font-size: 1.1875rem; }
-.links { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 20px 0 0; padding: 0; list-style: none; }
-.links a { display: inline-block; padding-block: 8px; }
+/* Name and introduction: a screen of its own */
+.intro { position: relative; display: grid; align-content: center; row-gap: clamp(28px, 4vw, 48px); min-height: 100vh; min-height: 100svh; padding-block: clamp(28px, 5vw, 64px) 96px; }
+.intro > :not(.pattern), #experience > :not(.pattern) { position: relative; }
+.pattern, .pattern canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.intro h1 { font-size: clamp(4.25rem, 11vw, 9.5rem); line-height: .86; letter-spacing: -.025em; margin-inline-start: -.04em; text-wrap: nowrap; }
+.about p { font-size: clamp(1.125rem, 1.5vw, 1.25rem); max-width: 33rem; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 30px; margin-top: 22px; font-size: 1.125rem; }
+.links > a { padding-block: 10px; }
+.email { display: inline-flex; align-items: center; gap: 12px; }
+.email a { padding-block: 10px; text-decoration: none; }
+.email button { min-width: 48px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--quiet); font: inherit; text-align: start; cursor: pointer; }
+.email button:hover { color: var(--text); }
+.intro .down { position: absolute; bottom: 14px; left: 50%; display: grid; place-items: center; width: 56px; height: 56px; translate: -50% 0; }
+.down path { fill: none; stroke: var(--quiet); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.down:hover path { stroke: var(--text); }
 
-/* Three projects, all laid out the same way */
-.note { margin-top: 12px; color: var(--quiet); }
+/* Research. The heading stays at the top; under it each project is pinned while scrolling runs its slider.
+   --bar is the heading's height, measured by script.js. --run is how much scrolling one figure takes. */
+#research { --stage: calc(100vh - var(--bar, 110px)); --run: 115vh; position: relative; padding-block: var(--bar, 110px) 0; }
+@supports (height: 1svh) { #research { --stage: calc(100svh - var(--bar, 110px)); --run: 115svh; } }
+/* The heading runs along a rail that ends where the last project lets go, so the two leave together */
+.rail { position: absolute; z-index: 3; inset: 0 var(--edge) var(--stage); pointer-events: none; }
+.bar { position: sticky; top: 0; pointer-events: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; padding-block: 20px; border-bottom: 1px solid var(--line); background: var(--page); }
+.bar .note { padding-inline-start: 16px; font-size: .9375rem; line-height: 1.45; color: var(--quiet); }
 .live-word { color: var(--live); }
-article { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: var(--gap); padding-block: 40px; border-top: 1px solid var(--line); }
-.note + article { margin-top: 28px; }
-article:last-child { padding-bottom: 0; }
-.plate { grid-area: 1 / 1 / 3 / 3; align-self: start; margin: 0; border-radius: 4px; background: var(--plate); overflow: hidden; }
+.track { height: calc(var(--stage) + var(--run)); }
+.stage { position: sticky; top: var(--bar, 110px); height: var(--stage); display: grid; align-content: center; }
+.inner { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: var(--gap); }
+.plate { grid-area: 1 / 1 / 3 / 3; align-self: center; margin: 0; border-radius: 4px; background: var(--plate); overflow: hidden; }
 .head { grid-area: 1 / 3 / 2 / 5; padding-inline-start: 16px; }
 .body { grid-area: 2 / 3 / 3 / 5; padding-inline-start: 16px; }
 h3 { font-family: "EB Garamond", Garamond, Georgia, serif; font-size: clamp(1.625rem, 2.3vw, 1.875rem); font-weight: 500; line-height: 1.15; text-wrap: balance; }
@@ -61,7 +73,7 @@ i { font-family: "Maths", serif; font-style: normal; font-size: 1.1em; }
 .whole { white-space: nowrap; }
 
 /* The drawings */
-.view svg { display: block; width: 100%; aspect-ratio: 3 / 2; }
+.view svg { display: block; width: 100%; height: calc(var(--stage) - 170px); max-height: 440px; min-height: 180px; }
 .view path, .view ellipse { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .view .live { stroke: var(--live); stroke-width: 3; }
 .view .water { fill: url(#wet); }
@@ -72,7 +84,9 @@ i { font-family: "Maths", serif; font-style: normal; font-size: 1.1em; }
 .view .straw { stroke: #e9eeeb; }
 .view .pool { fill: #8fb0ab1c; stroke: #5b716d; stroke-width: 1.2; }
 .view .rocket { fill: #fff; }
-.view .drop { fill: var(--live); }
+.view .drop { fill: #b9f3ee; }
+.view .jet { stroke: var(--live); stroke-width: 1.7; }
+.view .splash { stroke: var(--live); stroke-width: 1.2; }
 .view text { fill: var(--quiet); font: 400 13px "Hanken Grotesk", system-ui, sans-serif; }
 .view .maths { font: 18px "Maths", serif; }
 
@@ -88,35 +102,58 @@ i { font-family: "Maths", serif; font-style: normal; font-size: 1.1em; }
 .dial input::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--live); }
 .dial input:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; border-radius: 4px; }
 
-/* Experience */
-dl { margin: 20px 0 0; }
-dl > div { padding-block: 20px; border-top: 1px solid var(--line); }
-dt { font-weight: 600; }
-dd { margin: 0; max-width: 34rem; padding-inline-start: 16px; }
-.intro .half + .half { padding-inline-start: 16px; }
+/* Experience: big names on deep green */
+#experience { --quiet: #a9c4be; --line: #1f4a45; position: relative; padding-block: clamp(72px, 10vw, 150px); background: #06211e; }
+#experience h2 { font-size: 1.25rem; font-family: inherit; font-weight: 500; letter-spacing: 0; color: var(--quiet); }
+.job { display: grid; grid-template-columns: 1.35fr 1fr; column-gap: clamp(28px, 4vw, 56px); align-items: center; padding-block: clamp(24px, 3vw, 40px); border-bottom: 1px solid var(--line); }
+.job h3 { font-size: clamp(2.25rem, 5vw, 4.25rem); line-height: 1; letter-spacing: -.015em; }
+.job a { text-decoration-color: #5d8d85; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px 28px; padding-top: clamp(24px, 3vw, 40px); }
+.tools h3 { font: 500 1.25rem/1.4 "Hanken Grotesk", sans-serif; color: var(--quiet); }
+.tools p { max-width: none; flex: 1 1 24rem; line-height: 1.75; }
 
-footer { padding-block: 0 36px; font-size: .9375rem; color: var(--quiet); }
+footer { padding-block: 28px 36px; font-size: .9375rem; color: var(--quiet); }
 
-/* Narrow windows and tablets: title, then drawing, then words beside the equation */
+/* Narrow windows and tablets: the title and drawing are pinned, and the words follow them */
 @media (max-width: 960px) {
-  article { display: block; }
+  .inner { display: block; }
   .head, .body { padding: 0; }
-  .plate { margin-top: 24px; }
-  .view svg { aspect-ratio: 16 / 9; }
-  .body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); margin-top: 8px; }
+  .plate { margin-top: 18px; }
+  .view svg { height: calc(var(--stage) - 300px); max-height: 420px; }
+  .body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); }
+  .track + .body { padding-bottom: 64px; }
   .maths-block { grid-area: 1 / 2 / 3 / 3; }
   .eq { margin-top: 18px; }
-  dd, .intro .half + .half { padding-inline-start: 0; }
+}
+
+@media (max-width: 760px) {
+  .intro { align-content: end; }   /* the orbit goes above the words */
+  .job { grid-template-columns: 1fr; }
+  .job p { margin-top: 14px; }
 }
 
 /* Phones: one column */
 @media (max-width: 600px) {
-  .view svg { aspect-ratio: 5 / 4; }
-  .body { display: block; margin-top: 0; }
   :root { --edge: 20px; }
-  .half { grid-column: 1 / -1; }
-  .intro { row-gap: 22px; }
-  dl .grid { row-gap: 4px; }
+  .bar { display: block; padding-block: 12px; }
+  .bar .note { margin-top: 4px; padding: 0; font-size: .875rem; line-height: 1.35; }
+  .bar h2 { font-size: 1.75rem; }
+  .stage h3 { font-size: 1.4375rem; }
+  .when { margin-top: 4px; font-size: .875rem; }
+  .plate { margin-top: 12px; }
+  .view svg { height: calc(var(--stage) - 232px); max-height: 330px; min-height: 150px; }
+  .dial { padding: 8px 14px 10px; }
+  .body { display: block; }
+  .intro h1 { font-size: 21vw; }
+}
+
+/* Too short to pin anything: the figures sit still and you drag their sliders */
+@media (max-height: 520px) {
+  .rail, .bar, .stage { position: static; }
+  #research { padding-top: 0; }
+  .track, .stage { height: auto; }
+  .stage { padding-block: 40px; }
+  .view svg { height: 300px; }
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
